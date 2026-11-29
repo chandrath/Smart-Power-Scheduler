@@ -66,7 +66,21 @@ public sealed class AppMetadata
     public string Version { get; set; } = Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0";
     public string Vendor { get; set; } = "Appsphinx";
     public string Developer { get; set; } = "Shree";
-    public string Copyright { get; set; } = "Copyright © 2026 Appsphinx";
+    private string _copyright = "Copyright © {Year} Appsphinx";
+    public string Copyright
+    {
+        get
+        {
+            string currentYear = DateTime.Now.Year.ToString();
+            if (string.IsNullOrWhiteSpace(_copyright))
+                return $"Copyright © {currentYear} {Vendor}";
+
+            return _copyright.Contains("{Year}", StringComparison.OrdinalIgnoreCase)
+                ? _copyright.Replace("{Year}", currentYear, StringComparison.OrdinalIgnoreCase)
+                : System.Text.RegularExpressions.Regex.Replace(_copyright, @"\b20\d{2}\b", currentYear);
+        }
+        set => _copyright = value;
+    }
     public string AppId { get; set; } = "9E2F9F24-B1F6-4A0B-88EE-C2A8389DB67B";
     public string RepositoryUrl { get; set; } = "https://github.com/chandrath/Smart-Power-Scheduler";
     [JsonPropertyName("SupportedArchitectures")]

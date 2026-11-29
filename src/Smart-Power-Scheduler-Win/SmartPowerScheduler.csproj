@@ -14,7 +14,7 @@
     <Company>Appsphinx</Company>
     <Product>Smart Power Scheduler</Product>
     <Description>A clean, modern Windows smart power timer and scheduler with Fluent translucent design.</Description>
-    <Copyright>Copyright © 2026 Appsphinx</Copyright>
+    <Copyright>Copyright © $([System.DateTime]::Now.ToString('yyyy')) Appsphinx</Copyright>
   </PropertyGroup>
 
   <ItemGroup>
