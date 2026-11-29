@@ -101,6 +101,14 @@ public partial class MainWindow : Window
         WakeUpOverlay.Visibility = Visibility.Visible;
     }
 
+    private void DismissWakeUpOverlay()
+    {
+        if (WakeUpOverlay.Visibility == Visibility.Visible)
+        {
+            WakeUpOverlay.Visibility = Visibility.Collapsed;
+        }
+    }
+
     private bool _openedHistoryFromSettings;
 
     private void ShowHistoryView()
@@ -179,6 +187,7 @@ public partial class MainWindow : Window
         int rem = (int)Math.Ceiling(_timerService.RemainingTime.TotalSeconds), total = (int)_readyDuration.TotalSeconds;
         if (state == TimerState.Running)
         {
+            DismissWakeUpOverlay();
             IpcService.BroadcastState(TimerStateSnapshot.Running(act, rem, total));
             PrimaryActionButton.Content = "STOP (Esc)";
             PrimaryActionButton.Style = (Style)FindResource("DangerButtonStyle");
@@ -368,6 +377,7 @@ public partial class MainWindow : Window
         CountdownControl.CommitIfEditing();
         _lastMilestoneChecked = -1;
         _blockerWarningDismissed = false;
+        DismissWakeUpOverlay();
         BringToFrontAndRestore();
         _timerService.Start(_readyDuration);
         CheckForSleepBlockers();
@@ -513,6 +523,7 @@ public partial class MainWindow : Window
 
     private void ResumeOrStartTimer()
     {
+        DismissWakeUpOverlay();
         BringToFrontAndRestore();
         if (_timerService.State == TimerState.Paused) _timerService.Resume();
         else if (_timerService.State == TimerState.Stopped) _timerService.Start(_readyDuration);
@@ -657,6 +668,7 @@ public partial class MainWindow : Window
         if (overrides == null || !overrides.HasOverrides) return;
         if (overrides.StopRequested) { _timerService.Stop(); return; }
         BringToFrontAndRestore();
+        DismissWakeUpOverlay();
         if (overrides.Action.HasValue) App.Settings.SelectedPowerAction = overrides.Action.Value;
         if (overrides.SoundEnabled.HasValue) { App.Settings.SoundEnabled = overrides.SoundEnabled.Value; UpdateSoundVisual(); }
         if (overrides.SoundVolume.HasValue) App.Settings.SoundVolume = overrides.SoundVolume.Value;
